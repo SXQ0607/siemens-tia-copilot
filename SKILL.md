@@ -5,7 +5,7 @@ display_name_en: TIA Portal AI Copilot
 description_zh: 让AI直接接入西门子博途(TIA Portal V17-V21)干活：一键体检接通、梯形图LAD块按需求生成、标签表CSV双向同步、离线交检与老工程文件识别。装好博途后一句话即用，主打工厂现场方便检查的梯形图。
 description_en: Drive Siemens TIA Portal (V17-V21) with AI: one-command environment doctor, LAD ladder block generation from plain requirements, tag table CSV sync, offline program lint and legacy project file identification. Built for factory engineers who verify logic in ladder diagrams.
 category: 开发工具
-version: 1.1.0
+version: 1.2.0
 ---
 
 # 博途 AI 副驾 · TIA Copilot
@@ -43,12 +43,24 @@ version: 1.1.0
 - `scripts/tags_csv.py` 标签表清洗/查重/规范化
 - `scripts/vci_tools.py` 离线交检 lint / 逐网络 diff / 标签提取
 - `scripts/plc_peek.py` 工程文件离线识别（magic bytes）
+- `scripts/tia_mcp_server.py` MCP stdio server（5 工具暴露给任意 MCP 客户端，纯标准库）
 - `examples/` 启保停 spec + 生成后的 FB 样例
 - `reference/lad-spec-format.md` spec JSON 写法（AI 内部使用）
 - `reference/checklist-12.md` 程序自检 12 项检查表
+
+## MCP 接入（可选）
+
+支持 MCP 的客户端（Cursor / WorkBuddy 等）配置 stdio：
+
+```json
+{"mcpServers": {"siemens-tia-copilot": {"command": "python", "args": ["scripts/tia_mcp_server.py"]}}}
+```
+
+tools：`tia_detect` / `lad_gen` / `tags_csv` / `plc_peek` / `vci_tools`。
 
 ## 版本
 
 - v1.0.0 首发：体检 + LAD 生成 + 标签表
 - v1.1.0 增强：离线交检 lint/diff（vci_tools）+ 工程文件识别（plc_peek）+ 生成样例
+- v1.2.0 MCP stdio server（5 工具一键接入）
 - 规划中：博途版本升级向导 / 在线只读监控（snap7）/ 诊断缓冲区人话翻译（随完整版故障库提供）

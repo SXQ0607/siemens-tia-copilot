@@ -25,9 +25,16 @@ python scripts/plc_peek.py <工程目录>    # 不认识的文件先问它
 python scripts/vci_tools.py lint <程序>  # 离线交检
 ```
 
-## 与 AI 客户端配合（MCP/Agent 场景）
+## 与 AI 客户端配合（MCP server / Agent 场景）
 
-全部 CLI 化、JSON 输出，可被任意 Agent 驱动：需求 → Agent 写 spec → `lad_gen.py` → 导入博途编译 → 报错贴回 → Agent 修订重生成。
+5 个工具已包成 **MCP stdio server**（纯标准库、零依赖），任何支持 MCP 的客户端（Cursor / WorkBuddy 等）填一条命令即可用：
+
+```json
+{"mcpServers": {"siemens-tia-copilot": {"command": "python", "args": ["<仓库路径>/scripts/tia_mcp_server.py"]}}}
+```
+
+暴露 5 个 tool：`tia_detect` / `lad_gen`（`check:true` 自检 或传 `spec`）/ `tags_csv` / `plc_peek` / `vci_tools`。
+同样可全 CLI 驱动：需求 → Agent 写 spec → `lad_gen.py` → 导入博途编译 → 报错贴回 → Agent 修订重生成。
 生成→导入→编译→下载每一步都在博途界面由**人确认**——本项目永不直连 CPU 写运行中程序（安全红线）。
 
 ## 集百家之长（借鉴声明，授权已逐一核对）
@@ -52,8 +59,9 @@ TIA Portal、STEP 7 为 Siemens 商标；本项目与西门子无关联、不含
 ## Roadmap
 
 - v1.1（已发布）离线交检 vci_tools（lint/diff/tags）+ 工程文件识别 plc_peek
-- v1.2 项目版本升级向导（V13SP1→V20→V21 逐级路径 + 缺 Startdrive/HSP 排错）
-- v1.3 在线只读监控（python-snap7 / pycomm3，读运行值出报表）
+- v1.2（已发布）MCP stdio server：5 个工具一键接入任意 MCP 客户端（`scripts/tia_mcp_server.py`）
+- v1.3 项目版本升级向导（V13SP1→V20→V21 逐级路径 + 缺 Startdrive/HSP 排错）
+- v1.4 在线只读监控（python-snap7 / pycomm3，读运行值出报表）
 - v2.x 三菱 MC / 欧姆龙 FINS / 汇川 分市场适配
 - 付费完整版（WorkBuddy 开放平台「博途 AI 副驾」）：故障案例库 + 诊断缓冲区人话翻译 + 维修工单输出
 
