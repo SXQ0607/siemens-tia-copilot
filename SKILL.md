@@ -2,10 +2,10 @@
 name: siemens-tia-copilot
 display_name: 博途AI副驾·TIA直连工作台
 display_name_en: TIA Portal AI Copilot
-description_zh: 让AI直接接入西门子博途(TIA Portal V17-V21)干活：一键体检接通、梯形图LAD块按需求生成、标签表CSV双向同步、程序自检对照检查表、诊断缓冲区人话解读。装好博途后一句话即用，主打工厂现场方便检查的梯形图。
-description_en: Drive Siemens TIA Portal (V17-V21) with AI: one-command environment doctor, LAD ladder block generation from plain requirements, tag table CSV sync, program self-check against industry review sheets, and diagnostic buffer translation. Built for factory engineers who verify logic in ladder diagrams.
+description_zh: 让AI直接接入西门子博途(TIA Portal V17-V21)干活：一键体检接通、梯形图LAD块按需求生成、标签表CSV双向同步、离线交检与老工程文件识别。装好博途后一句话即用，主打工厂现场方便检查的梯形图。
+description_en: Drive Siemens TIA Portal (V17-V21) with AI: one-command environment doctor, LAD ladder block generation from plain requirements, tag table CSV sync, offline program lint and legacy project file identification. Built for factory engineers who verify logic in ladder diagrams.
 category: 开发工具
-version: 1.0.0
+version: 1.1.0
 ---
 
 # 博途 AI 副驾 · TIA Copilot
@@ -19,8 +19,8 @@ version: 1.0.0
 | 1 | **一键体检接通** | `python scripts/tia_detect.py` | 本机博途版本(V13-V21)/Openness用户组/PLCSIM状态 + 每项缺口的修复命令；`--fix` 提示加入 `Siemens TIA Openness` 组并提醒注销重登 |
 | 2 | **梯形图块生成** | 一句话需求（如"电机启保停+急停+运行灯"）| 我写成 spec JSON → `python scripts/lad_gen.py spec.json -o fb.xml` 产出 PLCopenML LAD 块文件 → 你在博途"外部源文件/块文件"导入即见梯形图 |
 | 3 | **标签表双向** | 博途导出 XML/CSV | `python scripts/tags_csv.py` 清洗、查重、按命名规范（I/Q/M/DB 前缀中文注释）重排，回填 |
-| 4 | **程序自检** | 块清单或导出程序 | 对照行业检查表（双线圈/未定义掉电保持/急停未硬接/定时器漏复位等 12 项）出整改清单 |
-| 5 | **诊断缓冲区翻译** | 博途诊断缓冲区文本 | 每条报警 → 人话原因 + 现场处置动作（内置 200+ 常见码规则，与变频器故障库交叉引用） |
+| 4 | **离线交检 lint** | 博途 VCI 导出 / L5K / ST 文本 | `python scripts/vci_tools.py lint` 确定性检查（双线圈、急停链路、GOTO 滥用）+ 逐网络 diff + 标签提取，全程不装博途 |
+| 5 | **老工程文件识别** | 任意 PLC 工程目录 | `python scripts/plc_peek.py` 按文件头识别 .zap/.smart/.dvp/GSDML/EDD 等格式并报告博途版本，接手杂盘先问它 |
 
 ## 标准工作流（傻瓜式）
 
@@ -41,9 +41,14 @@ version: 1.0.0
 - `scripts/tia_detect.py` 环境体检（无第三方依赖，纯标准库）
 - `scripts/lad_gen.py` LAD 生成器（`--check` 自检 3 模板）
 - `scripts/tags_csv.py` 标签表清洗/查重/规范化
+- `scripts/vci_tools.py` 离线交检 lint / 逐网络 diff / 标签提取
+- `scripts/plc_peek.py` 工程文件离线识别（magic bytes）
+- `examples/` 启保停 spec + 生成后的 FB 样例
 - `reference/lad-spec-format.md` spec JSON 写法（AI 内部使用）
 - `reference/checklist-12.md` 程序自检 12 项检查表
 
 ## 版本
 
-- v1.0.0 首发：体检 + LAD 生成 + 标签表 + 自检 + 诊断翻译
+- v1.0.0 首发：体检 + LAD 生成 + 标签表
+- v1.1.0 增强：离线交检 lint/diff（vci_tools）+ 工程文件识别（plc_peek）+ 生成样例
+- 规划中：博途版本升级向导 / 在线只读监控（snap7）/ 诊断缓冲区人话翻译（随完整版故障库提供）

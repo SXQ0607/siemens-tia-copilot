@@ -51,8 +51,9 @@ TIA Portal、STEP 7 为 Siemens 商标；本项目与西门子无关联、不含
 
 ## Roadmap
 
-- v1.1 项目版本升级向导（V13SP1→V20→V21 逐级路径 + 缺 Startdrive/HSP 排错）
-- v1.2 在线只读监控（python-snap7 / pycomm3，读运行值出报表）
+- v1.1（已发布）离线交检 vci_tools（lint/diff/tags）+ 工程文件识别 plc_peek
+- v1.2 项目版本升级向导（V13SP1→V20→V21 逐级路径 + 缺 Startdrive/HSP 排错）
+- v1.3 在线只读监控（python-snap7 / pycomm3，读运行值出报表）
 - v2.x 三菱 MC / 欧姆龙 FINS / 汇川 分市场适配
 - 付费完整版（WorkBuddy 开放平台「博途 AI 副驾」）：故障案例库 + 诊断缓冲区人话翻译 + 维修工单输出
 
