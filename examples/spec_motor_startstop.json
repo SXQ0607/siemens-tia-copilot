@@ -1,0 +1,21 @@
+{
+  "name": "FB_MotorDemo",
+  "blocks": [{
+    "name": "FB_Motor",
+    "block_type": "FB",
+    "networks": [
+      {"title": "启保停+急停", "elements": [
+        {"op": "OR", "branches": [
+          [{"op": "contact", "operand": "I0.0_启动"}],
+          [{"op": "contact", "operand": "Q0.0_运行"}]]},
+        {"op": "nc", "operand": "I0.1_停止"},
+        {"op": "nc", "operand": "I0.2_急停"},
+        {"op": "coil", "operand": "Q0.0_运行"}
+      ]},
+      {"title": "运行指示", "elements": [
+        {"op": "contact", "operand": "Q0.0_运行"},
+        {"op": "coil", "operand": "Q0.1_运行灯"}
+      ]}
+    ]
+  }]
+}

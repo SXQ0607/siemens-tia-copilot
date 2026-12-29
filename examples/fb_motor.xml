@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201">
+  <document>
+    <fileHeader companyName="siemens-tia-copilot" productVersion="1.0" creationDate="2026-12-30T02:30:02" />
+    <contentHeader name="FB_MotorDemo" />
+  </document>
+  <types>
+    <pou blockType="FB" name="FB_Motor" structure="body">
+      <interface>
+        <return>
+          <sections />
+        </return>
+      </interface>
+      <body>
+        <compileUnit revision="1" exportValues="false" name="网络1">
+          <title>
+            <multiLanguageText lang="zh-CN">启保停+急停</multiLanguageText>
+          </title>
+          <NetworkSource>
+            <LadderLogic>
+              <Parts>
+                <Powerrail UId="1" />
+                <O UId="2" Instance="%O1">
+                  <TemplateValue Type="CardinalityType" Name="Card">
+                    <Value>2</Value>
+                  </TemplateValue>
+                </O>
+                <Contact UId="3" />
+                <Contact UId="4" />
+                <Contact UId="5">
+                  <Negated Name="operand" />
+                </Contact>
+                <Contact UId="6">
+                  <Negated Name="operand" />
+                </Contact>
+                <Coil UId="7" />
+              </Parts>
+              <Connections>
+                <Connection Name="input" UId="2">
+                  <Operand UId="3" />
+                  <Operand UId="4" />
+                </Connection>
+                <Connection Name="operand" UId="3">
+                  <Access operand="I0.0_启动">
+                    <Address />
+                  </Access>
+                </Connection>
+                <Connection Name="operand" UId="4">
+                  <Access operand="Q0.0_运行">
+                    <Address />
+                  </Access>
+                </Connection>
+                <Connection Name="in" UId="5">
+                  <Operand UId="2" />
+                </Connection>
+                <Connection Name="operand" UId="5">
+                  <Access operand="I0.1_停止">
+                    <Address />
+                  </Access>
+                </Connection>
+                <Connection Name="in" UId="6">
+                  <Operand UId="5" />
+                </Connection>
+                <Connection Name="operand" UId="6">
+                  <Access operand="I0.2_急停">
+                    <Address />
+                  </Access>
+                </Connection>
+                <Connection Name="in" UId="7">
+                  <Operand UId="6" />
+                </Connection>
+                <Connection Name="operand" UId="7">
+                  <Access operand="Q0.0_运行">
+                    <Address />
+                  </Access>
+                </Connection>
+              </Connections>
+            </LadderLogic>
+          </NetworkSource>
+        </compileUnit>
+        <compileUnit revision="2" exportValues="false" name="网络2">
+          <title>
+            <multiLanguageText lang="zh-CN">运行指示</multiLanguageText>
+          </title>
+          <NetworkSource>
+            <LadderLogic>
+              <Parts>
+                <Powerrail UId="8" />
+                <Contact UId="9" />
+                <Coil UId="10" />
+              </Parts>
+              <Connections>
+                <Connection Name="operand" UId="9">
+                  <Access operand="Q0.0_运行">
+                    <Address />
+                  </Access>
+                </Connection>
+                <Connection Name="in" UId="10">
+                  <Operand UId="9" />
+                </Connection>
+                <Connection Name="operand" UId="10">
+                  <Access operand="Q0.1_运行灯">
+                    <Address />
+                  </Access>
+                </Connection>
+              </Connections>
+            </LadderLogic>
+          </NetworkSource>
+        </compileUnit>
+      </body>
+    </pou>
+  </types>
+</project>
