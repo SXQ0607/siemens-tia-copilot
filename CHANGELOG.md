@@ -5,6 +5,12 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.1] - 2026-12-30
+
+### Changed
+
+- `display_name` 去掉「台」字：`博途AI副驾·TIA直连工作台` → `博途AI副驾·TIA直连`（平台命名纪律：带「台」字 0 成交）。
+
 ## [1.3.0] - 2026-12-30
 
 ### Added

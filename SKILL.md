@@ -1,11 +1,11 @@
 ---
 name: siemens-tia-copilot
-display_name: 博途AI副驾·TIA直连工作台
+display_name: 博途AI副驾·TIA直连
 display_name_en: TIA Portal AI Copilot
 description_zh: 让AI直接接入西门子博途(TIA Portal V17-V21)干活：一键体检接通、梯形图LAD块按需求生成、标签表CSV双向同步、离线交检与老工程文件识别。装好博途后一句话即用，主打工厂现场方便检查的梯形图。
 description_en: Drive Siemens TIA Portal (V17-V21) with AI: one-command environment doctor, LAD ladder block generation from plain requirements, tag table CSV sync, offline program lint and legacy project file identification. Built for factory engineers who verify logic in ladder diagrams.
 category: 开发工具
-version: 1.3.0
+version: 1.3.1
 ---
 
 # 博途 AI 副驾 · TIA Copilot
