@@ -14,26 +14,32 @@
 | 标签表乱、地址冲突、重名 | 查重 / 字节区间重叠 / 规范排序 / 合并 | `scripts/tags_csv.py` |
 | 一堆老工程文件不知道是什么 | .zap/.smart/.dvp/.project/L5K/GSDML… magic bytes 离线识别，不装任何 IDE | `scripts/plc_peek.py` |
 | 程序交检、版本改了什么 | lint（双线圈/急停链路/GOTO…）+ 逐网络 diff + 标签提取 | `scripts/vci_tools.py` |
+| 项目从老版本升上来 | 逐级升级路线 + 每步注意（STARTDRIVE/HSP/Openness 程序集） | `scripts/upgrade_guide.py` |
+| 想看一眼 PLC 里的运行值 | 只读监控：bytes/u16/i16/real，只读不写 | `scripts/s7_read.py`（可选装 python-snap7） |
+| 现场查指令/版本/驱动/限制 | 5 篇中文参考资料（LAD/SCL 指令库、版本矩阵、HMI 驱动矩阵、Openness 限制） | `reference/*.md` |
 
 ## 30 秒上手
 
 ```bash
 python scripts/tia_detect.py            # 体检：装没装博途/版本/Openness用户组，红了给修法
-python scripts/lad_gen.py --check       # 自检：3 个梯形图模板 → PLCopenML
+python scripts/lad_gen.py --check       # 自检：6 个梯形图模板 → PLCopenML（启保停/定时/比较/计数/边沿/置位复位）
 python scripts/lad_gen.py examples/spec_motor_startstop.json -o fb.xml   # 生成启保停
 python scripts/plc_peek.py <工程目录>    # 不认识的文件先问它
 python scripts/vci_tools.py lint <程序>  # 离线交检
+python scripts/upgrade_guide.py --from V13SP1 --to V21   # 升版本走哪条路、每步注意啥
+python scripts/s7_read.py --selftest    # 在线只读解码自检（真连 PLC 用 --ip --db --offset --size）
+python -m unittest discover -s tests -v # 全部离线测试（13 用例）
 ```
 
 ## 与 AI 客户端配合（MCP server / Agent 场景）
 
-5 个工具已包成 **MCP stdio server**（纯标准库、零依赖），任何支持 MCP 的客户端（Cursor / WorkBuddy 等）填一条命令即可用：
+7 个工具已包成 **MCP stdio server**（纯标准库、零依赖），任何支持 MCP 的客户端（Cursor / WorkBuddy 等）填一条命令即可用：
 
 ```json
 {"mcpServers": {"siemens-tia-copilot": {"command": "python", "args": ["<仓库路径>/scripts/tia_mcp_server.py"]}}}
 ```
 
-暴露 5 个 tool：`tia_detect` / `lad_gen`（`check:true` 自检 或传 `spec`）/ `tags_csv` / `plc_peek` / `vci_tools`。
+暴露 7 个 tool：`tia_detect` / `lad_gen`（`check:true` 自检 或传 `spec`）/ `tags_csv` / `plc_peek` / `vci_tools` / `upgrade_guide` / `s7_read`（只读）。
 同样可全 CLI 驱动：需求 → Agent 写 spec → `lad_gen.py` → 导入博途编译 → 报错贴回 → Agent 修订重生成。
 生成→导入→编译→下载每一步都在博途界面由**人确认**——本项目永不直连 CPU 写运行中程序（安全红线）。
 
@@ -41,28 +47,33 @@ python scripts/vci_tools.py lint <程序>  # 离线交检
 
 | 上游 | 授权 | 借鉴点 |
 |---|---|---|
-| [TIA_Portal_Openness_MCP](https://github.com/bulaofen0036-coder/TIA_Portal_Openness_MCP) 583★ | MIT | doctor→预热→spec 生成的产品形态；LAD Part 注册表 |
-| [tia-portal-mcp (Czarnak)](https://github.com/Czarnak/tia-portal-mcp) 186★ | MIT | LLM 工具收敛、在线读值边界 |
+| [TIA_Portal_Openness_MCP](https://github.com/bulaofen0036-coder/TIA_Portal_Openness_MCP) 583★ | MIT | 产品形态；LAD Part 注册表；LAD/SCL 指令库、版本矩阵、HMI 驱动矩阵、Openness 限制（中文化重编进 reference/） |
+| [tia-portal-mcp (Czarnak)](https://github.com/Czarnak/tia-portal-mcp) 186★ | MIT | LLM 工具收敛、在线读值边界（只读） |
 | [dsh-plc-decode](https://github.com/taoziliyouchong/dsh-plc-decode) | MIT | plc_peek 的文件头识别表思路 |
 | [plc-st-review](https://github.com/HeytalePazguato/plc-st-review) | MIT | vci_tools 确定性 lint（无 LLM）思路 |
-| [python-snap7](https://github.com/gijzelaerr/python-snap7) 891★ / [pycomm3](https://github.com/ottowayi/pycomm3) 534★ | MIT | Roadmap：S7/罗克韦尔在线只读通道 |
+| [python-snap7](https://github.com/gijzelaerr/python-snap7) 891★ / [pycomm3](https://github.com/ottowayi/pycomm3) 534★ | MIT | s7_read 在线只读通道（可选依赖） |
+| [siemens-tia-skill-suite](https://github.com/arkbsz/siemens-tia-skill-suite) 24★ / [tia-portal-xml-generator](https://github.com/Repsay/tia-portal-xml-generator) 23★ | MIT | skill 结构 / HMI XML 生成要点（reference 参考） |
+| [Siemens Openness Code Snippets](https://github.com/siemens/tia-portal-openness-code-snippets) 77★ | MIT（源码段） | Openness API 方法名与版本要点（文档参考，未并入代码） |
 | 西门子官方 Openness/VCI 文档 | - | 版本矩阵 V13SP1+→V21 升级路径 |
+| CodeGeneratorOpenness / TiaUtilities / PLC-Studio / huahaizo / tiacommander | GPL / AGPL / 无证 / 专有 EULA | **未并入**（只学思路，不抄代码） |
 
 TIA Portal、STEP 7 为 Siemens 商标；本项目与西门子无关联、不含任何西门子专有代码。
 
 ## 边界（诚实）
 
-- 体检/导入类功能需要目标机装 **TIA Portal V17+**（Openness 随 STEP7 免费内置）；`plc_peek / vci_tools / tags_csv` 完全离线不依赖博途。
+- 体检/导入类功能需要目标机装 **TIA Portal V17+**（Openness 随 STEP7 免费内置）；`plc_peek / vci_tools / tags_csv / upgrade_guide` 完全离线不依赖博途。
+- `s7_read.py` 需要 `pip install python-snap7` + 能网络访问 PLC；**只读**，不提供任何写操作。
 - PLCopenML 按 TC6 schema 生成并通过离线自检，不同博途小版本容忍度有差异：**先导入测试工程验证**。
 - vci_tools 的 lint 当前覆盖 L5K/Codemaster 与 ST 通用规则，S7 VCI 导出格式随样例扩展中。
+- 升级路线/版本说明为信息性参考，以西门子官方文档为准。
 
 ## Roadmap
 
 - v1.1（已发布）离线交检 vci_tools（lint/diff/tags）+ 工程文件识别 plc_peek
-- v1.2（已发布）MCP stdio server：5 个工具一键接入任意 MCP 客户端（`scripts/tia_mcp_server.py`）
-- v1.3 项目版本升级向导（V13SP1→V20→V21 逐级路径 + 缺 Startdrive/HSP 排错）
-- v1.4 在线只读监控（python-snap7 / pycomm3，读运行值出报表）
-- v2.x 三菱 MC / 欧姆龙 FINS / 汇川 分市场适配
+- v1.2（已发布）MCP stdio server：工具一键接入任意 MCP 客户端（`scripts/tia_mcp_server.py`）
+- v1.3（已发布）LAD 模板扩到 6 个（加计数/边沿/置位复位）+ 版本升级向导 `upgrade_guide.py` + 只读监控 `s7_read.py` + 5 篇中文参考资料 + 13 用例离线测试 + GitHub Actions CI
+- v1.4 更多 LAD 指令模板（数学/移位/转换）+ 在线只读报表输出 + 更多 VCI 导出样例
+- v2.x 三菱 MC / 欧姆龙 FINS / 汇川 分市场适配（需实机验证）
 - 付费完整版（WorkBuddy 开放平台「博途 AI 副驾」）：故障案例库 + 诊断缓冲区人话翻译 + 维修工单输出
 
 ## License

@@ -118,8 +118,11 @@ def main():
     c2 = sub.add_parser("diff"); c2.add_argument("a"); c2.add_argument("b")
     c3 = sub.add_parser("tags"); c3.add_argument("file")
     a = ap.parse_args()
+    import os
     for p in [x for x in vars(a).values() if isinstance(x, str)]:
         if not p or p in ("lint", "diff", "tags"): continue
+        if not os.path.exists(p):
+            print("ERR 文件不存在:", p); return 2
     try:
         if a.cmd == "lint": return cmd_lint(a)
         if a.cmd == "diff": return cmd_diff(a)

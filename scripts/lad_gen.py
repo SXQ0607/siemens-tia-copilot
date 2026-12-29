@@ -122,7 +122,8 @@ def main():
     ap = argparse.ArgumentParser(description="LAD PLCopenML 生成器")
     ap.add_argument("spec", nargs="?")
     ap.add_argument("-o", "--out", default="out.xml")
-    ap.add_argument("--check", action="store_true", help="自检模式：跑内置3个模板并验证XML")
+    ap.add_argument("--check", action="store_true",
+                    help="自检模式：跑内置模板并验证XML（start_stop/timer/compare/counter/edge/seal_reset）")
     a = ap.parse_args()
     if a.check:
         return selfcheck()
@@ -155,19 +156,56 @@ def selfcheck():
             {"title": "超限", "elements": [
                 {"op": "ge", "variant": "Real", "operand": "", "pins": {"in1": "MD10", "in2": "MD14", "pre": "M10.0"}},
                 {"op": "coil", "operand": "Q2.0_报警"}]}]}]},
+        # —— 以下为扩容模板（向后兼容新增，不改动上面 3 个既有模板）——
+        # counter: CTU 加计数器，脉冲上升沿累加、复位端清零、达到设定值输出 Q
+        "counter": {"name": "FB_Counter", "blocks": [{"name": "FB_Count", "block_type": "FB", "networks": [
+            {"title": "成品计数（CTU 上升沿累加，复位清零，满额输出）", "elements": [
+                {"op": "contact", "operand": "I2.0_计数脉冲"},
+                {"op": "ctu", "operand": "DB_Counter", "pins": {"CU": "I2.0_计数脉冲", "R": "I2.1_复位", "PV": "100", "CV": "MW20", "Q": "Q3.0_满料"}}]}]}]},
+        # edge: 上升沿检测（PBox），按钮按下只产生一个扫描周期脉冲
+        "edge": {"name": "FB_Edge", "blocks": [{"name": "FB_EdgeDetect", "block_type": "FB", "networks": [
+            {"title": "上升沿检测（按钮按下仅输出一个扫描周期脉冲）", "elements": [
+                {"op": "contact", "operand": "I3.0_按钮"},
+                {"op": "edge_p", "operand": "M30.0_上一周期状态"},
+                {"op": "coil", "operand": "M31.0_单次脉冲"}]}]}]},
+        # seal_reset: 置位/复位（SCoil/RCoil），两条网络构成锁存与解除（复位优先）
+        "seal_reset": {"name": "FB_SealReset", "blocks": [{"name": "FB_Latch", "block_type": "FB", "networks": [
+            {"title": "置位：启动信号到位后锁存输出", "elements": [
+                {"op": "contact", "operand": "I4.0_启动"},
+                {"op": "scoil", "operand": "Q4.0_锁存"}]},
+            {"title": "复位：解除信号优先解除锁存", "elements": [
+                {"op": "contact", "operand": "I4.1_解除"},
+                {"op": "rcoil", "operand": "Q4.0_锁存"}]}]}]},
     }
     import tempfile, os
+    ok = True
     for k, spec in tpl.items():
-        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
-            json.dump(spec, f, ensure_ascii=False); sp = f.name
-        out = sp + ".xml"
-        # 直接调用生成
         root = build_project(spec); ET.indent(root)
-        ET.ElementTree(root).write(out, encoding="utf-8", xml_declaration=True)
-        p = ET.parse(out)  # 合法性
-        n = sum(1 for e in p.getroot().iter() if e.tag.endswith("compileUnit"))
-        print(f"CHECK {k}: xml_ok compileUnit={n} bytes={os.path.getsize(out)}")
-        os.unlink(sp); os.unlink(out)
+        fd, out = tempfile.mkstemp(suffix=".xml")
+        os.close(fd)
+        try:
+            ET.ElementTree(root).write(out, encoding="utf-8", xml_declaration=True)
+            with open(out, "rb") as f:
+                data = f.read()
+            # 双重校验：fromstring 严格解析 + parse 回读；核对 compileUnit 数量与网络数一致
+            node = ET.fromstring(data)
+            p = ET.parse(out)
+            n = sum(1 for e in p.getroot().iter() if e.tag.endswith("compileUnit"))
+            n2 = sum(1 for e in node.iter() if e.tag.endswith("compileUnit"))
+            want = sum(len(b.get("networks", [])) for b in spec.get("blocks", []))
+            if n != n2 or n != want or want == 0:
+                ok = False
+                print(f"CHECK {k}: xml_bad compileUnit={n}/{n2} expected={want}")
+                continue
+            print(f"CHECK {k}: xml_ok compileUnit={n} bytes={len(data)}")
+        finally:
+            try:
+                os.unlink(out)
+            except OSError:
+                pass
+    if not ok:
+        print("SELFCHECK FAIL")
+        return 1
     print("SELFCHECK PASS")
     return 0
 

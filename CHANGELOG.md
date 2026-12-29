@@ -1,0 +1,62 @@
+# 更新日志
+
+本项目的所有重要变更都记录在此文件。
+
+格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
+版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [1.3.0] - 2026-12-30
+
+### Added
+
+- `scripts/lad_gen.py` 模板扩容：`--check` 现覆盖 6 个模板——启保停 / 定时器 / 比较 / 计数 CTU / 上升沿 / 置位复位（新增 counter、edge、seal_reset），XML 校验改为 ET.fromstring+ET.parse 双解析并核对 compileUnit 数。
+- `scripts/upgrade_guide.py`：博途版本升级/兼容向导（`--list` / `--from V13SP1 --to V21` / `--check`），10 个版本键、逐级展开、禁止降级、每步注意事项（STARTDRIVE/HSP/Openness 程序集引用）。
+- `scripts/s7_read.py`：S7 在线**只读**监控（`python-snap7` 为可选依赖）：bytes/u16/i16/real 解码，`--selftest` 离线单测；未装依赖给安装命令（exit 3），永不提供写操作。
+- `scripts/tia_mcp_server.py`：MCP 工具扩到 7 个（新增 `upgrade_guide`、`s7_read`），serverInfo 1.3.0。
+- 5 篇中文参考资料（吸收 MIT 上游公开文档，注明来源）：`reference/version-matrix.md`、`lad-instruction-library.md`、`scl-library.md`、`hmi-driver-matrix.md`、`openness-limitations.md`。
+- 离线自动化测试套件 `tests/test_offline.py`（13 用例，纯标准库 unittest）+ GitHub Actions CI（`.github/workflows/ci.yml`：Ubuntu/Windows × Python 3.10/3.12）。
+- 社区文件：`CHANGELOG.md`、`CONTRIBUTING.md`。
+
+### Fixed
+
+- `tags_csv.py` 地址正则锚点修复（`^I|Q|M…` → 完整分组，地址格式校验此前基本失效）。
+- `vci_tools.py` 入参文件存在性检查（原空循环改为真校验，缺文件 exit 2）。
+- `tia_mcp_server.py` 强制 stdout/stdin UTF-8，避免非 UTF-8 Windows 管道下中文描述编码崩溃。
+
+## [1.2.0] - 2026-12-30
+
+### Added
+
+- `scripts/tia_mcp_server.py`：把 5 个离线脚本封装为 MCP stdio server（`tia_detect` / `lad_gen` / `tags_csv` / `plc_peek` / `vci_tools`），换行分隔 JSON-RPC 2.0，纯标准库、零依赖，可直接接入 Cursor / WorkBuddy 等支持 stdio 的 MCP 客户端。
+- README / SKILL 补充 MCP 接入配置与 Roadmap 更新。
+
+## [1.1.0] - 2026-12-30
+
+### Added
+
+- `scripts/vci_tools.py`：离线程序分析器（不需要安装任何 IDE/PLC）
+  - `lint`：确定性静态检查（双线圈、急停链路、重复赋值、GOTO、绝对地址等）；
+  - `diff`：两个版本程序逐网络对比，输出人话摘要；
+  - `tags`：从 L5X / L5K / CSV 提取标签清单。
+- `scripts/plc_peek.py`：PLC 工程文件格式离线识别（magic bytes + zip 内容细分），覆盖 TIA `.zap`/`.ap*`、S7-200 SMART `.smart`、台达 `.dvp`、三菱 GX Works2、CODESYS、L5K/L5X、GSDML/EDD 等。
+- `examples/`：启保停 LAD spec（`spec_motor_startstop.json`）与生成样例（`fb_motor.xml`）。
+- `reference/`：LAD spec JSON 写法说明与 PLC 程序自检 12 项检查表。
+- README 增补「集百家之长」上游借鉴与授权声明。
+
+### Changed
+
+- 对齐 SKILL.md 能力声明与实际已交付工具，补充 `.gitignore`。
+
+## [1.0.0] - 2026-12-30
+
+### Added
+
+- `scripts/tia_detect.py`：博途环境一键体检（TIA 版本 / Openness 用户组 / PLCSIM / 注册表），输出人话修复指引；`--fix` 给出加组与注销重登提示。
+- `scripts/lad_gen.py`：梯形图（LAD）PLCopenML 生成器，spec JSON → 可导入博途的 XML；`--check` 内置模板自检；未知元件显式报错。
+- `scripts/tags_csv.py`：标签表 CSV 查重 / 地址冲突（字/双字按字节区间重叠判）/ 规范化排序（`norm`）/ 合并（`merge`）。
+- MIT 许可证、`SKILL.md` 技能说明与 `README.md`。
+
+[Unreleased]: https://github.com/SXQ0607/siemens-tia-copilot/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/SXQ0607/siemens-tia-copilot/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/SXQ0607/siemens-tia-copilot/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/SXQ0607/siemens-tia-copilot/releases/tag/v1.0.0

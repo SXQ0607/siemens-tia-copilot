@@ -11,7 +11,7 @@ CSV 列(必需): name,dataType,logicalAddress,comment
 import sys, csv, argparse, re, json
 
 COLS = ["name", "dataType", "logicalAddress", "comment"]
-RE_ADDR = re.compile(r"^I|Q|M|DB\d+\.D|T|C", re.I)
+RE_ADDR = re.compile(r"^(?:[IQM](?:B|W|D)?\d+(?:\.\d+)?|DB\d+\.DB(?:X|W|D|B)?\d+(?:\.\d+)?|T\d+|C\d+|L\d+(?:\.\d+)?)$", re.I)
 
 def load(path):
     with open(path, newline="", encoding="utf-8-sig") as f:

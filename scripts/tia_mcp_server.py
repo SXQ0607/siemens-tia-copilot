@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""tia_mcp_server.py — 把 5 个离线脚本包成 MCP stdio server（纯标准库，零依赖）。
+"""tia_mcp_server.py — 把 7 个离线/只读脚本包成 MCP stdio server（纯标准库，零依赖）。
+
+已封装工具（原 5 个保持名称与入参向后兼容 + 新增 2 个）:
+  tia_detect / lad_gen / tags_csv / plc_peek / vci_tools
+  upgrade_guide（博途版本升级/兼容向导，离线）
+  s7_read（S7 在线只读监控，python-snap7 为可选依赖；永不提供写操作）
 
 用法：
   python scripts/tia_mcp_server.py            # 作为 MCP server（stdio）被客户端拉起
@@ -18,7 +23,7 @@ TOOLS = [
      "description": "体检本机博途环境：TIA 版本(V13-V21)/Openness 用户组/PLCSIM，红了给修复建议（可加 fix=true 尝试修复）",
      "inputSchema": {"type": "object", "properties": {"fix": {"type": "boolean"}}, "additionalProperties": False}},
     {"name": "lad_gen",
-     "description": "按需求 spec 生成 PLCopenML 梯形图(LAD) XML 块；也支持 check=true 跑内置 3 模板自检",
+     "description": "按需求 spec 生成 PLCopenML 梯形图(LAD) XML 块；也支持 check=true 跑内置 6 模板自检（start_stop/timer/compare/counter/edge/seal_reset）",
      "inputSchema": {"type": "object", "properties": {
          "spec": {"type": "object", "description": "LAD spec JSON（见 reference/lad-spec-format.md）"},
          "spec_path": {"type": "string"}, "check": {"type": "boolean"}}, "additionalProperties": False}},
@@ -36,6 +41,22 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {
          "command": {"type": "string", "enum": ["lint", "diff", "tags"]},
          "file": {"type": "string"}, "other": {"type": "string"}}, "required": ["command", "file"]}},
+    {"name": "upgrade_guide",
+     "description": "博途(TIA Portal) 版本升级/兼容向导（离线信息性参考，以西门子官方文档为准）：list=true 列出支持的版本；from+to 输出逐级升级路线（不可跳级/不可降级）与每步注意事项（STARTDRIVE/HSP/Openness 程序集引用）",
+     "inputSchema": {"type": "object", "properties": {
+         "list": {"type": "boolean", "description": "列出支持的版本键与 ROUTES 步骤"},
+         "from": {"type": "string", "description": "当前项目版本，如 V13SP1"},
+         "to": {"type": "string", "description": "目标版本，如 V21"},
+         "check": {"type": "boolean", "description": "离线自检"}}, "additionalProperties": False}},
+    {"name": "s7_read",
+     "description": "S7 在线只读监控（python-snap7 为可选依赖）：读取 DB 块指定偏移的字节并解码为 bytes/u16/i16/real；严格只读，永不提供写操作。selftest=true 时离线解码自检",
+     "inputSchema": {"type": "object", "properties": {
+         "ip": {"type": "string", "description": "PLC IP 地址"},
+         "db": {"type": "integer", "description": "DB 块号"},
+         "offset": {"type": "integer", "description": "起始字节偏移，默认 0"},
+         "size": {"type": "integer", "description": "读取字节数（u16/i16 需 2，real 需 4）"},
+         "type": {"type": "string", "enum": ["bytes", "u16", "i16", "real"], "description": "解码类型，默认 bytes"},
+         "selftest": {"type": "boolean", "description": "离线解码自检（不联网）"}}, "additionalProperties": False}},
 ]
 
 
@@ -94,6 +115,25 @@ def call_tool(name, a):
         args = [a["command"], a["file"]]
         if a["command"] == "diff": args.append(a.get("other") or "")
         return run_script("vci_tools.py", args)
+    if name == "upgrade_guide":
+        if a.get("check"):
+            return run_script("upgrade_guide.py", ["--check"])
+        if a.get("list"):
+            return run_script("upgrade_guide.py", ["--list"])
+        src, dst = a.get("from"), a.get("to")
+        if not src or not dst:
+            return {"error": "need list=true or from+to (or check=true)"}
+        return run_script("upgrade_guide.py", ["--from", src, "--to", dst])
+    if name == "s7_read":
+        # 只读工具：只透传读取参数，脚本侧仅调用 db_read，不存在任何写入口
+        if a.get("selftest"):
+            return run_script("s7_read.py", ["--selftest"])
+        if a.get("ip") is None or a.get("db") is None or a.get("size") is None:
+            return {"error": "need ip/db/size (read-only) or selftest=true"}
+        args = ["--ip", a["ip"], "--db", a["db"], "--size", a["size"]]
+        if a.get("offset") is not None: args += ["--offset", a["offset"]]
+        if a.get("type"): args += ["--type", a["type"]]
+        return run_script("s7_read.py", args)
     return {"error": "unknown tool %s" % name}
 
 
@@ -109,7 +149,7 @@ def handle(msg):
         send({"jsonrpc": "2.0", "id": mid, "result": {
             "protocolVersion": (msg.get("params") or {}).get("protocolVersion") or "2025-06-18",
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "siemens-tia-copilot", "version": "1.2.0"}}})
+            "serverInfo": {"name": "siemens-tia-copilot", "version": "1.3.0"}}})
     elif method == "notifications/initialized" or (mid is None and method and method.startswith("notifications/")):
         pass
     elif method == "tools/list":
@@ -125,6 +165,11 @@ def handle(msg):
 
 
 def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     for line in sys.stdin:
         line = line.strip()
         if not line:
