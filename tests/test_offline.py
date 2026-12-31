@@ -363,5 +363,79 @@ class McpServerTests(ScriptTestCase):
         self.assertIn("SELFCHECK PASS", payload.get("output", ""))
 
 
+class MigrateScanTests(ScriptTestCase):
+    """scripts/migrate_scan.py：降级迁移包离线兼容扫描（纯离线，不碰 TIA）。"""
+
+    SCL_V18 = ('<Document><Engineering version="V18" />'
+               '<sw:Interface xmlns:sw="http://www.siemens.com/automation/Openness/SW/Interface/v4"/>'
+               '</Document>')
+    LAD_V18 = ('<Document><Engineering version="V18" /><Namespace/>'
+               '<Interface xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v4">'
+               '<FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4"/>'
+               '</Interface></Document>')
+
+    def _make_pkg(self, td, manifest, files):
+        root = Path(td) / "pkg"
+        for rel, content in files.items():
+            f = root / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(content, encoding="utf-8")
+        (root / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        return root
+
+    def test_selfcheck_pass(self):
+        p = run_script("migrate_scan.py", "--check")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("SELFCHECK PASS", p.stdout)
+
+    def test_v18_package_to_v16_auto_review_manual(self):
+        manifest = {
+            "formatVersion": 1, "source": {"tiaVersion": "18.0"},
+            "artifacts": [
+                {"kind": "block", "name": "FB_A", "language": "SCL", "path": "blocks/FB_A.xml"},
+                {"kind": "block", "name": "OB1", "language": "LAD", "path": "blocks/OB1.xml"},
+                {"kind": "block", "name": "F_X", "language": "SCL", "path": "blocks/F_X.xml", "isSafety": True},
+            ],
+            "excluded": [{"name": "FB_Secret", "reason": "knowhow"}],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            root = self._make_pkg(td, manifest, {
+                "blocks/FB_A.xml": self.SCL_V18,
+                "blocks/OB1.xml": self.LAD_V18,
+                "blocks/F_X.xml": self.SCL_V18,
+            })
+            out = Path(td) / "report.json"
+            p = run_script("migrate_scan.py", str(root), "--target", "V16", "--json", str(out))
+            self.assertEqual(p.returncode, 1, p.stdout + p.stderr)   # 有 review/manual → rc 1
+            rep = json.loads(out.read_text(encoding="utf-8"))
+            st = {i["name"]: i["status"] for i in rep["items"]}
+            self.assertEqual(st["FB_A"], "auto")
+            self.assertEqual(st["OB1"], "needs_review")
+            self.assertEqual(st["F_X"], "manual")
+            self.assertEqual(rep["summary"]["excluded"], 1)
+            codes = [f["code"] for i in rep["items"] if i["name"] == "OB1" for f in i["findings"]]
+            self.assertIn("ENG_VERSION", codes)
+            self.assertIn("STRIP_NAMESPACE", codes)
+            self.assertIn("GRAPHIC_BLOCK", codes)
+
+    def test_all_auto_exit_zero(self):
+        manifest = {
+            "formatVersion": 1, "source": {"tiaVersion": "18.0"},
+            "artifacts": [
+                {"kind": "block", "name": "FB_A", "language": "SCL", "path": "blocks/FB_A.xml"},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as td:
+            root = self._make_pkg(td, manifest, {"blocks/FB_A.xml": self.SCL_V18})
+            p = run_script("migrate_scan.py", str(root), "--target", "V16")
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertIn("auto=1", p.stdout)
+
+    def test_missing_manifest_exit_two(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = run_script("migrate_scan.py", td, "--target", "V16")
+            self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

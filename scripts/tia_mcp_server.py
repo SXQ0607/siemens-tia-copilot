@@ -57,6 +57,12 @@ TOOLS = [
          "size": {"type": "integer", "description": "读取字节数（u16/i16 需 2，real 需 4）"},
          "type": {"type": "string", "enum": ["bytes", "u16", "i16", "real"], "description": "解码类型，默认 bytes"},
          "selftest": {"type": "boolean", "description": "离线解码自检（不联网）"}}, "additionalProperties": False}},
+    {"name": "migrate_scan",
+     "description": "降级迁移包离线兼容扫描（不碰 TIA）：给迁移包目录（manifest.json + 块 XML）与目标版本（V16/V18/V20…），逐项判定 自动可迁/需复核/人工，列出需要改写的版本头与命名空间（规则照 shutu 降级兼容矩阵）",
+     "inputSchema": {"type": "object", "properties": {
+         "package": {"type": "string", "description": "迁移包目录（含 manifest.json）"},
+         "target": {"type": "string", "description": "目标 TIA 版本，默认 V16"},
+         "check": {"type": "boolean", "description": "内置样例自检"}}, "additionalProperties": False}},
 ]
 
 
@@ -134,6 +140,13 @@ def call_tool(name, a):
         if a.get("offset") is not None: args += ["--offset", a["offset"]]
         if a.get("type"): args += ["--type", a["type"]]
         return run_script("s7_read.py", args)
+    if name == "migrate_scan":
+        if a.get("check"):
+            return run_script("migrate_scan.py", ["--check"])
+        if not a.get("package"):
+            return {"error": "need package dir (or check=true)"}
+        args = [a["package"], "--target", a.get("target") or "V16"]
+        return run_script("migrate_scan.py", args)
     return {"error": "unknown tool %s" % name}
 
 

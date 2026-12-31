@@ -5,7 +5,7 @@ display_name_en: TIA Portal AI Copilot
 description_zh: 让AI直接接入西门子博途(TIA Portal V17-V21)干活：一键体检接通、梯形图LAD块按需求生成、标签表CSV双向同步、离线交检与老工程文件识别。装好博途后一句话即用，主打工厂现场方便检查的梯形图。
 description_en: "Drive Siemens TIA Portal (V17-V21) with AI: one-command environment doctor, LAD ladder block generation from plain requirements, tag table CSV sync, offline program lint and legacy project file identification. Built for factory engineers who verify logic in ladder diagrams."
 category: 开发工具
-version: 1.3.2
+version: 1.4.0
 ---
 
 # 博途 AI 副驾 · TIA Copilot
@@ -23,6 +23,7 @@ version: 1.3.2
 | 5 | **老工程文件识别** | 任意 PLC 工程目录 | `python scripts/plc_peek.py` 按文件头识别 .zap/.smart/.dvp/GSDML/EDD 等格式并报告博途版本，接手杂盘先问它 |
 | 6 | **版本升级向导** | `python scripts/upgrade_guide.py --from V13SP1 --to V21` | 逐级升级路线（不可跳级/不可降级）+ 每步注意事项（STARTDRIVE/HSP/Openness 程序集引用），10 个版本键 |
 | 7 | **在线只读监控**（可选） | `python scripts/s7_read.py --ip IP --db 1 --offset 0 --size 4 --type real` | 用 python-snap7 只读读 S7 数据（bytes/u16/i16/real），只读不写；不装 snap7 也可 `--selftest` |
+| 8 | **降级迁移包扫描**（离线） | `python scripts/migrate_scan.py <迁移包目录> --target V16` | 逐项判定 自动可迁/需复核/人工，列出需改写的版本头与命名空间（照 shutu 兼容矩阵）；升降级怎么接见 `docs/upgrade-downgrade.md` |
 
 ## 标准工作流（傻瓜式）
 
@@ -48,6 +49,9 @@ version: 1.3.2
 - `scripts/tia_mcp_server.py` MCP stdio server（7 工具暴露给任意 MCP 客户端，纯标准库）
 - `scripts/upgrade_guide.py` 版本升级/兼容向导（--list / --from X --to Y / --check）
 - `scripts/s7_read.py` S7 在线只读监控（python-snap7 可选依赖，只读不写）
+- `scripts/migrate_scan.py` 降级迁移包离线兼容扫描（--target V16 / --check）
+- `docs/upgrade-downgrade.md` 升降级接入指南（官方升级器 / shutu 迁移包管线 / Carlosm25 直读 .ap18）
+- `vendor/carlosm25_downgrader_tp_v16/` 第三方 MIT 参考实现（plf_kop.py / kop_lib.py）
 - `examples/` 启保停 spec + 生成后的 FB 样例
 - `reference/lad-spec-format.md` spec JSON 写法（AI 内部使用）
 - `reference/checklist-12.md` 程序自检 12 项检查表
@@ -66,7 +70,7 @@ version: 1.3.2
 {"mcpServers": {"siemens-tia-copilot": {"command": "python", "args": ["scripts/tia_mcp_server.py"]}}}
 ```
 
-tools：`tia_detect` / `lad_gen` / `tags_csv` / `plc_peek` / `vci_tools` / `upgrade_guide` / `s7_read`。
+tools：`tia_detect` / `lad_gen` / `tags_csv` / `plc_peek` / `vci_tools` / `upgrade_guide` / `s7_read` / `migrate_scan`。
 
 ## 版本
 
@@ -74,4 +78,5 @@ tools：`tia_detect` / `lad_gen` / `tags_csv` / `plc_peek` / `vci_tools` / `upgr
 - v1.1.0 增强：离线交检 lint/diff（vci_tools）+ 工程文件识别（plc_peek）+ 生成样例
 - v1.2.0 MCP stdio server（工具一键接入）
 - v1.3.0 LAD 模板 6 个 + 版本升级向导 + S7 只读监控 + 中文参考资料 5 篇（累计 7 篇）+ 13 用例测试与 CI
+- v1.4.0 降级迁移包离线兼容扫描 + 升降级接入指南（docs/upgrade-downgrade.md）+ vendor 参考实现（Carlosm25 MIT）
 - 规划中：更多 LAD 指令模板（数学/移位/转换）/ 在线只读报表 / 诊断缓冲区人话翻译（随完整版故障库提供）

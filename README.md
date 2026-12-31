@@ -16,6 +16,7 @@
 | 程序交检、版本改了什么 | lint（双线圈/急停链路/GOTO…）+ 逐网络 diff + 标签提取 | `scripts/vci_tools.py` |
 | 项目从老版本升上来 | 逐级升级路线 + 每步注意（STARTDRIVE/HSP/Openness 程序集） | `scripts/upgrade_guide.py` |
 | 想看一眼 PLC 里的运行值 | 只读监控：bytes/u16/i16/real，只读不写 | `scripts/s7_read.py`（可选装 python-snap7） |
+| 项目要从高版本降回低版本 | **迁移包离线兼容扫描**：版本头/命名空间/安全块/know-how → 自动可迁 / 需复核 / 人工（规则照 shutu 兼容矩阵）；接线见 `docs/upgrade-downgrade.md` | `scripts/migrate_scan.py` |
 | 现场查指令/版本/驱动/限制 | 7 篇中文参考资料（LAD/SCL 指令库、LAD spec 格式、12 项检查表、版本矩阵、HMI 驱动矩阵、Openness 限制） | `reference/*.md` |
 
 ## 30 秒上手
@@ -28,18 +29,19 @@ python scripts/plc_peek.py <工程目录>    # 不认识的文件先问它
 python scripts/vci_tools.py lint <程序>  # 离线交检
 python scripts/upgrade_guide.py --from V13SP1 --to V21   # 升版本走哪条路、每步注意啥
 python scripts/s7_read.py --selftest    # 在线只读解码自检（真连 PLC 用 --ip --db --offset --size）
+python scripts/migrate_scan.py --check  # 迁移包扫描自检（降级：V18/V21 包 → V16 兼容判定）
 python -m unittest discover -s tests -v # 全部离线测试（13 用例）
 ```
 
 ## 与 AI 客户端配合（MCP server / Agent 场景）
 
-7 个工具已包成 **MCP stdio server**（纯标准库、零依赖），任何支持 MCP 的客户端（Cursor / WorkBuddy 等）填一条命令即可用：
+8 个工具已包成 **MCP stdio server**（纯标准库、零依赖），任何支持 MCP 的客户端（Cursor / WorkBuddy 等）填一条命令即可用：
 
 ```json
 {"mcpServers": {"siemens-tia-copilot": {"command": "python", "args": ["<仓库路径>/scripts/tia_mcp_server.py"]}}}
 ```
 
-暴露 7 个 tool：`tia_detect` / `lad_gen`（`check:true` 自检 或传 `spec`）/ `tags_csv` / `plc_peek` / `vci_tools` / `upgrade_guide` / `s7_read`（只读）。
+暴露 8 个 tool：`tia_detect` / `lad_gen`（`check:true` 自检 或传 `spec`）/ `tags_csv` / `plc_peek` / `vci_tools` / `upgrade_guide` / `s7_read`（只读）/ `migrate_scan`（迁移包离线扫描）。
 同样可全 CLI 驱动：需求 → Agent 写 spec → `lad_gen.py` → 导入博途编译 → 报错贴回 → Agent 修订重生成。
 生成→导入→编译→下载每一步都在博途界面由**人确认**——本项目永不直连 CPU 写运行中程序（安全红线）。
 
@@ -74,7 +76,8 @@ TIA Portal、STEP 7 为 Siemens 商标；本项目与西门子无关联、不含
 - v1.1（已发布）离线交检 vci_tools（lint/diff/tags）+ 工程文件识别 plc_peek
 - v1.2（已发布）MCP stdio server：工具一键接入任意 MCP 客户端（`scripts/tia_mcp_server.py`）
 - v1.3（已发布）LAD 模板扩到 6 个（加计数/边沿/置位复位）+ 版本升级向导 `upgrade_guide.py` + 只读监控 `s7_read.py` + 中文参考资料 5 篇（累计 7 篇）+ 13 用例离线测试 + GitHub Actions CI
-- v1.4 更多 LAD 指令模板（数学/移位/转换）+ 在线只读报表输出 + 更多 VCI 导出样例
+- v1.4（已发布）**降级迁移包离线兼容扫描** `migrate_scan.py`（版本头/命名空间改写判定 + 自动/复核/人工三态）+ 升降级接入指南 `docs/upgrade-downgrade.md` + vendor 参考实现（Carlosm25 MIT，读 `.ap18`）
+- v1.5 更多 LAD 指令模板（数学/移位/转换）+ 在线只读报表输出 + 更多 VCI 导出样例
 - v2.x 三菱 MC / 欧姆龙 FINS / 汇川 分市场适配（需实机验证）
 - 付费完整版（WorkBuddy 开放平台「博途 AI 副驾」）：故障案例库 + 诊断缓冲区人话翻译 + 维修工单输出
 
