@@ -5,6 +5,13 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.4.1] - 2027-01-01
+
+### Added
+
+- `docs/shutu-capability-map.md`：shutu 283 个 MCP 工具能力地图（从 `Tools.cs` 自动提取，14 类：HMI 44、程序块 39、硬件网络 35、变量 20、安全 21、多用户/Teamcenter 17、迁移 5、VCI 4、库 10…），并给出与本仓库 8 个离线工具的能力对照。
+- `docs/online-engines.md`：三个开源在线引擎（shutu / bulaofen / Czarnak）对比与 MCP 接入方式、三层配合流程、边界。
+
 ## [1.4.0] - 2027-01-01
 
 ### Added

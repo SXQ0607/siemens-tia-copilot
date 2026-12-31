@@ -81,6 +81,12 @@ TIA Portal、STEP 7 为 Siemens 商标；本项目与西门子无关联、不含
 - v2.x 三菱 MC / 欧姆龙 FINS / 汇川 分市场适配（需实机验证）
 - 付费完整版（WorkBuddy 开放平台「博途 AI 副驾」）：故障案例库 + 诊断缓冲区人话翻译 + 维修工单输出
 
+## 文档
+
+- `docs/upgrade-downgrade.md` — 升降级接入指南（官方升级器 / shutu 迁移包管线 / 文件级降级被证伪实测）
+- `docs/online-engines.md` — 三个现成在线引擎（shutu 283 工具 / bulaofen 239 工具 exe / Czarnak 21 工具）怎么接
+- `docs/shutu-capability-map.md` — shutu 283 个 MCP 工具能力地图（按 14 类，对照我们 8 离线工具）
+
 ## License
 
 MIT
