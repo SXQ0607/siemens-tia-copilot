@@ -14,6 +14,15 @@
 
 另：**西门子官方 TIA Portal Project Upgrader**（SIOS 109811744，2.0.5）是批量自动升级的官方工具（支持 V13SP1+ 项目、目标 V21，自动编译、可存 .zap），要 TIA V17+ + Openness 用户组。
 
+### 1.1 枢途的「单机软件」形态（老板要的桌面版）
+
+Gitee 最新 Release **v2.7.5**（2026-12）提供 Windows 安装程序（约 67MB；页面 24 个 Release 中仅 3 个带 exe）：
+`https://gitee.com/zmx371525/shutu/releases/download/v2.7.5/枢途_2.7.5_安装程序.exe`
+已下载到本机：`D:\个人本地工具库\枢途_v2.7.5\枢途_2.7.5_安装程序.exe`（连同 `SKILL.zip`）。
+
+装好后它本身就是一个**桌面软件**（WPF）：连接/项目、变量表、程序块（含梯形图渲染预览）、编译/保存、下载与在线、交叉引用、工艺对象、HMI、VCI、AI 助手侧边栏（常驻 Agent，OpenAI/Anthropic 方言）——这就是"单独装在电脑上、连博途、在软件里操作"的形态，**不需要我们重写 GUI**。
+我们这边的 `scripts/tia_copilot_gui.py`（`启动_本地面板.bat`）是轻量本地工具箱：离线 8 工具按钮 + 一键调起枢途。
+
 ## 2. 怎么接（MCP 客户端一行的活）
 
 **shutu（stdio 方式）**（装完安装包后，`TiaOpennessMcp.exe` 随 WPF 安装目录走）：

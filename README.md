@@ -19,6 +19,15 @@
 | 项目要从高版本降回低版本 | **迁移包离线兼容扫描**：版本头/命名空间/安全块/know-how → 自动可迁 / 需复核 / 人工（规则照 shutu 兼容矩阵）；接线见 `docs/upgrade-downgrade.md` | `scripts/migrate_scan.py` |
 | 现场查指令/版本/驱动/限制 | 7 篇中文参考资料（LAD/SCL 指令库、LAD spec 格式、12 项检查表、版本矩阵、HMI 驱动矩阵、Openness 限制） | `reference/*.md` |
 
+## 两种形态
+
+| 形态 | 怎么用 | 说明 |
+|---|---|---|
+| **单机软件**（电脑上双击） | 双击仓库根目录 `启动_本地面板.bat`（或 `python scripts/tia_copilot_gui.py`） | tkinter 面板：离线 8 工具一键按钮 + 「打开枢途」在线层入口（283 MCP 工具 + 内嵌 AI 助手，需装 TIA） |
+| **智能体**（MCP / Skill） | 配 `mcpServers → scripts/tia_mcp_server.py`；把 `SKILL.md` 丢给任意支持 Skill 的客户端 | 8 个离线工具走 stdio MCP；重活接枢途/ bulaofen 的 MCP（见 `docs/online-engines.md`） |
+
+> 在线层（真连博途）现成软件：**枢途 v2.7.5**（WPF 桌面 + 283 工具 MCP + 内置 AI 助手），安装包已下载在 `D:\个人本地工具库\枢途_v2.7.5\枢途_2.7.5_安装程序.exe`（67MB）。
+
 ## 30 秒上手
 
 ```bash

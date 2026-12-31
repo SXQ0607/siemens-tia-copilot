@@ -5,6 +5,18 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.5.0] - 2027-01-01
+
+### Added
+
+- `scripts/tia_copilot_gui.py`：**单机软件形态**——tkinter 本地面板（纯标准库）：离线 8 工具一键按钮（体检 / LAD 自检 / 升级路线 / S7 自检 / 迁移扫描 / 选目录识别工程 / 选文件标签检查 / lint）+「打开枢途」在线层入口。
+- `启动_本地面板.bat`：Windows 双击启动（优先系统 Python 3.10，本机实测 WorkBuddy 内置 3.13 无 tkinter，3.10 有 tk 8.6）。
+- README 新增「两种形态」表：单机软件（面板 + 枢途 WPF）／智能体（MCP + Skill）。
+
+### Changed
+
+- `docs/online-engines.md`：补充枢途最新 Release v2.7.5（2026-12，安装程序 67MB，下载落在 `D:\个人本地工具库\枢途_v2.7.5\`）。
+
 ## [1.4.1] - 2027-01-01
 
 ### Added

@@ -5,7 +5,7 @@ display_name_en: TIA Portal AI Copilot
 description_zh: 让AI直接接入西门子博途(TIA Portal V17-V21)干活：一键体检接通、梯形图LAD块按需求生成、标签表CSV双向同步、离线交检与老工程文件识别。装好博途后一句话即用，主打工厂现场方便检查的梯形图。
 description_en: "Drive Siemens TIA Portal (V17-V21) with AI: one-command environment doctor, LAD ladder block generation from plain requirements, tag table CSV sync, offline program lint and legacy project file identification. Built for factory engineers who verify logic in ladder diagrams."
 category: 开发工具
-version: 1.4.1
+version: 1.5.0
 ---
 
 # 博途 AI 副驾 · TIA Copilot
@@ -49,6 +49,7 @@ version: 1.4.1
 - `scripts/tia_mcp_server.py` MCP stdio server（7 工具暴露给任意 MCP 客户端，纯标准库）
 - `scripts/upgrade_guide.py` 版本升级/兼容向导（--list / --from X --to Y / --check）
 - `scripts/s7_read.py` S7 在线只读监控（python-snap7 可选依赖，只读不写）
+- `scripts/tia_copilot_gui.py` 单机软件形态 · 本地面板（tkinter；`启动_本地面板.bat` 双击开）
 - `scripts/migrate_scan.py` 降级迁移包离线兼容扫描（--target V16 / --check）
 - `docs/upgrade-downgrade.md` 升降级接入指南（官方升级器 / shutu 迁移包管线 / Carlosm25 直读 .ap18）
 - `docs/online-engines.md` 在线引擎接入（shutu 283 工具 / bulaofen 239 工具 / Czarnak 21 工具）
