@@ -5,6 +5,25 @@
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.2] - 2027-01-01
+
+### Fixed
+
+- `SKILL.md` frontmatter 的 `description_en` 含未加引号的 `AI: one-command` 冒号，平台开包解析报 `yaml: line 5: mapping values are not allowed in this context`（2027-01-01 开放平台上传回读原文）→ 改为双引号标量，`yaml.safe_load` 通过。
+
+## [1.3.2] - 2027-01-01
+
+### Changed
+
+- `scripts/tia_mcp_server.py`：`serverInfo.version` 同步为 `1.3.2`（此前停留在 `1.3.0`，与项目版本不一致）。
+- `README.md`：中文参考资料数量由 5 篇修正为 **7 篇**（v1.0.0 起已有 `lad-spec-format.md`、`checklist-12.md`，v1.3.0 又增 5 篇，原文漏计前 2 篇）；「集百家之长」星数表加注取数日期（2026-12）。
+- `SKILL.md`：`version` 升到 `1.3.2`，版本段参考资料数同步。
+- 仓库：补打 `v1.0.0` tag（此前从 v1.1.0 才有）。
+
+### Added
+
+- `.github/workflows/release.yml`：GitHub Release 自动发布（`v*` tag 触发或手动 `workflow_dispatch`，遍历所有 tag，缺失 Release 的逐个补建，已有则跳过）。
+
 ## [1.3.1] - 2026-12-30
 
 ### Changed

@@ -149,7 +149,7 @@ def handle(msg):
         send({"jsonrpc": "2.0", "id": mid, "result": {
             "protocolVersion": (msg.get("params") or {}).get("protocolVersion") or "2025-06-18",
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "siemens-tia-copilot", "version": "1.3.0"}}})
+            "serverInfo": {"name": "siemens-tia-copilot", "version": "1.3.2"}}})
     elif method == "notifications/initialized" or (mid is None and method and method.startswith("notifications/")):
         pass
     elif method == "tools/list":

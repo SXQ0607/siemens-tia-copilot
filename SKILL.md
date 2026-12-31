@@ -3,9 +3,9 @@ name: siemens-tia-copilot
 display_name: 博途AI副驾·TIA直连
 display_name_en: TIA Portal AI Copilot
 description_zh: 让AI直接接入西门子博途(TIA Portal V17-V21)干活：一键体检接通、梯形图LAD块按需求生成、标签表CSV双向同步、离线交检与老工程文件识别。装好博途后一句话即用，主打工厂现场方便检查的梯形图。
-description_en: Drive Siemens TIA Portal (V17-V21) with AI: one-command environment doctor, LAD ladder block generation from plain requirements, tag table CSV sync, offline program lint and legacy project file identification. Built for factory engineers who verify logic in ladder diagrams.
+description_en: "Drive Siemens TIA Portal (V17-V21) with AI: one-command environment doctor, LAD ladder block generation from plain requirements, tag table CSV sync, offline program lint and legacy project file identification. Built for factory engineers who verify logic in ladder diagrams."
 category: 开发工具
-version: 1.3.1
+version: 1.3.2
 ---
 
 # 博途 AI 副驾 · TIA Copilot
@@ -73,5 +73,5 @@ tools：`tia_detect` / `lad_gen` / `tags_csv` / `plc_peek` / `vci_tools` / `upgr
 - v1.0.0 首发：体检 + LAD 生成 + 标签表
 - v1.1.0 增强：离线交检 lint/diff（vci_tools）+ 工程文件识别（plc_peek）+ 生成样例
 - v1.2.0 MCP stdio server（工具一键接入）
-- v1.3.0 LAD 模板 6 个 + 版本升级向导 + S7 只读监控 + 5 篇中文参考资料 + 13 用例测试与 CI
+- v1.3.0 LAD 模板 6 个 + 版本升级向导 + S7 只读监控 + 中文参考资料 5 篇（累计 7 篇）+ 13 用例测试与 CI
 - 规划中：更多 LAD 指令模板（数学/移位/转换）/ 在线只读报表 / 诊断缓冲区人话翻译（随完整版故障库提供）

@@ -16,7 +16,7 @@
 | 程序交检、版本改了什么 | lint（双线圈/急停链路/GOTO…）+ 逐网络 diff + 标签提取 | `scripts/vci_tools.py` |
 | 项目从老版本升上来 | 逐级升级路线 + 每步注意（STARTDRIVE/HSP/Openness 程序集） | `scripts/upgrade_guide.py` |
 | 想看一眼 PLC 里的运行值 | 只读监控：bytes/u16/i16/real，只读不写 | `scripts/s7_read.py`（可选装 python-snap7） |
-| 现场查指令/版本/驱动/限制 | 5 篇中文参考资料（LAD/SCL 指令库、版本矩阵、HMI 驱动矩阵、Openness 限制） | `reference/*.md` |
+| 现场查指令/版本/驱动/限制 | 7 篇中文参考资料（LAD/SCL 指令库、LAD spec 格式、12 项检查表、版本矩阵、HMI 驱动矩阵、Openness 限制） | `reference/*.md` |
 
 ## 30 秒上手
 
@@ -45,6 +45,8 @@ python -m unittest discover -s tests -v # 全部离线测试（13 用例）
 
 ## 集百家之长（借鉴声明，授权已逐一核对）
 
+> ★ 数为 2026-12 抓取值，会随上游变化，以 GitHub 页面为准。
+
 | 上游 | 授权 | 借鉴点 |
 |---|---|---|
 | [TIA_Portal_Openness_MCP](https://github.com/bulaofen0036-coder/TIA_Portal_Openness_MCP) 583★ | MIT | 产品形态；LAD Part 注册表；LAD/SCL 指令库、版本矩阵、HMI 驱动矩阵、Openness 限制（中文化重编进 reference/） |
@@ -71,7 +73,7 @@ TIA Portal、STEP 7 为 Siemens 商标；本项目与西门子无关联、不含
 
 - v1.1（已发布）离线交检 vci_tools（lint/diff/tags）+ 工程文件识别 plc_peek
 - v1.2（已发布）MCP stdio server：工具一键接入任意 MCP 客户端（`scripts/tia_mcp_server.py`）
-- v1.3（已发布）LAD 模板扩到 6 个（加计数/边沿/置位复位）+ 版本升级向导 `upgrade_guide.py` + 只读监控 `s7_read.py` + 5 篇中文参考资料 + 13 用例离线测试 + GitHub Actions CI
+- v1.3（已发布）LAD 模板扩到 6 个（加计数/边沿/置位复位）+ 版本升级向导 `upgrade_guide.py` + 只读监控 `s7_read.py` + 中文参考资料 5 篇（累计 7 篇）+ 13 用例离线测试 + GitHub Actions CI
 - v1.4 更多 LAD 指令模板（数学/移位/转换）+ 在线只读报表输出 + 更多 VCI 导出样例
 - v2.x 三菱 MC / 欧姆龙 FINS / 汇川 分市场适配（需实机验证）
 - 付费完整版（WorkBuddy 开放平台「博途 AI 副驾」）：故障案例库 + 诊断缓冲区人话翻译 + 维修工单输出
